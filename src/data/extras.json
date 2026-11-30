@@ -1,7 +1,7 @@
 [
   { "id": "quiz-score-board", "match": "クイズ得点板", "icon": "trophy", "lead": "早押しクイズの点数を数えて画面に出す得点板", "demo": "scoreboard" },
   { "id": "zoo-aquarium-log", "match": "動物園・水族館ログ", "icon": "map-pin", "lead": "巡った動物園と水族館を記録するアプリ", "counter": { "value": "473", "unit": "施設" } },
-  { "id": "flashcards", "match": "暗記カード", "icon": "layers", "lead": "忘れかけたころに出し直して覚える、自分用の単語カード", "counter": { "value": "29,961", "unit": "枚" }, "demo": "flashcards" },
+  { "id": "flashcards", "match": "暗記カード", "icon": "layers", "lead": "忘れかけたころに出し直して覚える、自分用の単語カード", "counter": { "value": "50,377", "unit": "枚" }, "demo": "flashcards" },
   { "id": "disney-archive", "match": "disney-archive", "icon": "castle", "lead": "公式ブログの記事と過去の公式サイトの保存、ディズニーに関わる人物の名鑑", "counter": { "value": "361", "unit": "人" } },
   { "id": "quiz-atlas", "match": "QUIZ ATLAS", "icon": "map", "lead": "約5万問を集計した、作問のアトリエ" },
   { "id": "gakki-plan", "match": "楽器のはじめかた", "icon": "music", "lead": "楽器の学び方を組み立てた最初のプラン。いまはAʻo Hawaiʻiの一部" },
