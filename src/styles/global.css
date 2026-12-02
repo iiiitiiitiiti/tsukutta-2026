@@ -216,6 +216,9 @@ p + p {
   margin-inline: auto;
   color: var(--ink-body);
   text-align: left;
+  /* 短い文が続く段落で、最後の行に「から。」だけが残らないよう言葉の切れ目で折り返す */
+  word-break: auto-phrase;
+  text-wrap: pretty;
 }
 
 /* 地の文の節（自己紹介・おわりに）。長い文を読む所なので、表紙や年表より狭くする */
