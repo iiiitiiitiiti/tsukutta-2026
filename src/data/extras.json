@@ -21,5 +21,8 @@
   { "id": "ryoko-shiori", "match": "旅行のしおり", "icon": "car", "lead": "時間割・行き先・天気を1枚にまとめた、日帰りドライブのしおり" },
   { "id": "unchiku-netacho", "match": "うんちくネタ帳", "icon": "lightbulb", "lead": "クイズのネタになるうんちくをためておく帳面" },
   { "id": "recipe-book", "match": "レシピ帳", "icon": "chef-hat", "lead": "料理をしながら見る、料理本のような見た目のレシピ帳" },
-  { "id": "kakeibo", "match": "かけいぼ", "icon": "wallet", "lead": "共通の財布から出たお金を複数人で記録する家計簿" }
+  { "id": "kakeibo", "match": "かけいぼ", "icon": "wallet", "lead": "共通の財布から出たお金を複数人で記録する家計簿" },
+  { "id": "linux-command", "match": "Linux コマンド練習", "icon": "square-terminal", "lead": "練習用の画面でLinuxのコマンドを打って覚えるアプリ" },
+  { "id": "mainichi-mondaishu", "match": "毎日の問題集", "icon": "calendar-check", "lead": "分野ごとに毎日10問を解く4択の問題集", "counter": { "value": "143", "unit": "問" } },
+  { "id": "karui-pdf", "match": "Karui PDF", "icon": "file-text", "lead": "コメントの一覧が読める軽いPDFビューア" }
 ]
