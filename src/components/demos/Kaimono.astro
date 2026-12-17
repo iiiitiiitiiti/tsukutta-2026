@@ -1,7 +1,7 @@
 ---
 // かいものの小さな実物。本物の画面（上の帯・お店ごとのリスト・丸いチェック・購入済み・下の足す欄）を写した。
 // 品名からお店を当てる語の表・重複の知らせ・左になぞって消す・取り消しのトーストも本物の決まりのまま。
-// 本物から外したのは、メニュー・品物を直すシート・ほかの人との共有（この見本は手元だけで動く）
+// 本物から外したのは、「やること」への切り替え・メニュー・品物を直すシート・ほかの人との共有（この見本は手元だけで動く）
 const items = [
   { name: '牛乳', note: '1本', section: 'スーパー', by: 'Aさん' },
   { name: 'たまご', note: '10個入り', section: 'スーパー', by: 'Bさん' },
@@ -27,10 +27,10 @@ const items = [
     <div class="km__picker" data-picker hidden>
       <div class="km__picker-inner" role="group" aria-label="お店" data-picker-chips></div>
     </div>
-    <div class="km__chips" role="group" aria-label="よく買う物" data-chips hidden></div>
+    <div class="km__chips" role="group" aria-label="よく買うもの" data-chips hidden></div>
     <div class="km__row">
-      <label class="sr-only" for="km-name">買う物</label>
-      <input id="km-name" class="km__input" data-name placeholder="買う物を足す" autocomplete="off" maxlength="60" />
+      <label class="sr-only" for="km-name">買うもの</label>
+      <input id="km-name" class="km__input" data-name placeholder="買うものを足す" autocomplete="off" maxlength="60" />
       <button type="submit" class="km__btn km__add" data-add disabled>足す</button>
     </div>
     <div class="km__row km__extra" data-extra hidden>
@@ -350,7 +350,7 @@ const items = [
     white-space: nowrap;
   }
 
-  /* 購入済み。ふだんは畳んでおき、買う物より控えめに見せる */
+  /* 購入済み。ふだんは畳んでおき、買うものより控えめに見せる */
   .km__list :global(.basket) {
     position: relative;
     margin-top: 28px;
@@ -695,7 +695,7 @@ const items = [
   const SECTIONS = ['スーパー', 'ドラッグストア', 'コンビニ', '100円ショップ', 'ホームセンター', '家電量販店', '服屋', '本屋', 'ネット通販', 'その他'];
   const DOTS = ['#4caf50', '#e2574c', '#f2b632', '#c98b4b', '#8d6e63', '#4aa3df', '#e97fb0', '#7e8cc7', '#9c6ade', '#9aa0a6'];
   const PEOPLE = ['#d9480f', '#1971c2', '#9c36b5', '#2b8a3e', '#c2255c', '#0c8599'];
-  // よく買う物（本物は買った回数の多い順。見本では決め打ち）
+  // よく買うもの（本物は買った回数の多い順。見本では決め打ち）
   const HISTORY = [
     { name: '牛乳', section: 'スーパー' },
     { name: 'バナナ', section: 'スーパー' },
@@ -858,7 +858,7 @@ const items = [
         const g = open.filter((i) => i.section === s);
         if (g.length) nodes.push(group(s, g, false));
       }
-      if (open.length === 0) nodes.push(el('p', 'empty', basket.length ? '全部買いました' : '買う物はありません'));
+      if (open.length === 0) nodes.push(el('p', 'empty', basket.length ? '全部買いました' : '買うものはありません'));
       if (basket.length) {
         const d = el('details', 'group basket');
         d.open = basketOpen;

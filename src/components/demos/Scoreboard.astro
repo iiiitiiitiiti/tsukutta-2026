@@ -1,7 +1,7 @@
 ---
 // 得点板の小さな実物。本物の解答者カード（m○n× のルール）を3枚並べた縮小版。
 // 色・大きさ・角の丸み・札・ロック・得点順の並べ替え・WINNER 画面は本物の値を写した。
-// 本物から変えたのは、文字が背景との差4.5:1を割る所（/5 の小さな数字・札・得点順の押した色）と、札の置き場所（カードの左上）
+// 本物から変えたのは、文字が背景との差4.5:1を割る所（/5 の小さな数字・札）と、札の置き場所（カードの左上）
 const players = ['Aさん', 'Bさん', 'Cさん'];
 const M = 5;
 const N = 2;
@@ -66,7 +66,7 @@ const N = 2;
     --stage: #f1f5f9;
     --panel: #ffffff;
     --edge: #e2e8f0;
-    --lamp: #d97706;
+    --lamp: #426579;
     --qs-ink: #1e293b;
     --qs-dim: #64748b;
     --ok: #059669;
@@ -141,9 +141,8 @@ const N = 2;
     visibility: hidden;
   }
 
-  /* 本物は押すとアンバー地に薄い文字。そのままだと差が2.91なので、濃いアンバーに白にした */
   .qs__tool--sort[aria-pressed='true'] {
-    background: #b45309;
+    background: var(--lamp);
     color: #fff;
   }
 
@@ -194,7 +193,7 @@ const N = 2;
 
   .qs__card[data-finish='won'] {
     border-color: var(--lamp);
-    box-shadow: 0 0 0 2px rgb(217 119 6 / 0.3), 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    box-shadow: 0 0 0 2px rgb(66 101 121 / 0.3), 0 4px 6px -1px rgb(0 0 0 / 0.1);
   }
 
   /* 本物はロック中・失格を半透明にする。文字の差が割れるので、灰色にするだけにした */
@@ -266,13 +265,13 @@ const N = 2;
 
   @media (hover: hover) {
     .qs__icon--trophy:hover {
-      background: rgb(217 119 6 / 0.15);
-      color: #b45309;
+      background: rgb(66 101 121 / 0.15);
+      color: var(--lamp);
     }
   }
 
   .qs__icon[aria-pressed='true'] {
-    color: #b45309;
+    color: var(--lamp);
   }
 
   .qs__name {
@@ -303,9 +302,9 @@ const N = 2;
   }
 
   .qs__badges :global([data-tone='lamp']) {
-    border-color: rgb(217 119 6 / 0.4);
-    background: #fef3c7;
-    color: #92400e;
+    border-color: rgb(66 101 121 / 0.4);
+    background: #e3e8eb;
+    color: #365365;
   }
 
   .qs__badges :global([data-tone='ng']) {
