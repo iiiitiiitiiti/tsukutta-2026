@@ -25,6 +25,8 @@ const counters = tools.filter((t) => t.counter);
 const demos = tools.filter((t) => t.demo);
 const clips = tools.filter((t) => t.clip);
 const shots = tools.filter((t) => !t.noShot);
+// 見本か画像があれば、広い画面では全文の面を中央の線の反対側まで広げる。文章だけの項目は広げても反対側が空くので、元の幅のまま
+const cross = demos.length + shots.length + clips.length > 0 || undefined;
 
 // 原稿の「- 語：説明」が続く所は定義リストに、「- 」だけなら箇条書きにまとめる
 type Block = { p: string } | { list: string[] };
@@ -40,7 +42,7 @@ const pair = (item: string) => {
   return i > 0 ? [item.slice(0, i), item.slice(i + 1)] : null;
 };
 ---
-<article class="item" id={anchor} data-side={side} data-first={first} data-reveal>
+<article class="item" id={anchor} data-side={side} data-first={first} data-cross={cross} data-reveal>
   <span class="item__node" aria-hidden="true"></span>
   <div class="item__card">
     <p class="item__date"><span aria-hidden="true">{first && <><span class="item__m">{month}</span><span class="item__dot">.</span></>}<span class="item__d">{String(day).padStart(2, '0')}</span></span><span class="sr-only">{month}月{day}日</span></p>
@@ -98,8 +100,8 @@ const pair = (item: string) => {
           )}
         </div>
         {demos.map((t) => <Demo kind={t.demo!} />)}
-        {shots.map((t) => <Shot id={t.id} alt={`${t.match}の画面`} variant="full" />)}
         {clips.map((t) => <Clip {...t.clip!} />)}
+        {shots.map((t) => <Shot id={t.id} alt={`${t.match}の画面`} variant="full" />)}
       </div>
     </details>
   </div>
@@ -446,9 +448,51 @@ const pair = (item: string) => {
       margin-left: auto;
     }
 
+    /* 全文の面を、中央の線をまたいで反対側の端まで広げる。札の幅は「半分 − 56px」なので、2倍して左右の 56px を足すと全幅になる。
+       文章は見出しと同じ側に残し、1つ目の見本か画像を線の反対側に、2つ目を文章の下に、3つ目をまた反対側に置く。
+       動画の部品は script を一緒に置くことがあるので、数えるときに除く。
+       列を分ける囲みを作ると狭い画面での並び順が変わるので、float で左右に積む */
+    .item[data-cross] .item__body {
+      --own: left;
+      --far: right;
+      display: flow-root;
+      width: calc(200% + 112px);
+      padding-bottom: 0;
+    }
+
+    .item[data-cross][data-side='right'] .item__body {
+      --own: right;
+      --far: left;
+      margin-left: calc(-100% - 112px);
+    }
+
+    .item[data-cross] .item__body > :global(*) {
+      float: var(--own);
+      clear: var(--own);
+      width: calc(50% - 20px);
+      max-width: none;
+      margin: 0 0 24px;
+    }
+
+    .item[data-cross] .item__body > :global(:nth-child(even of :not(script))) {
+      float: var(--far);
+      clear: var(--far);
+    }
+
     /* 前の項目の下半分と高さを重ね、左右が互い違いに並んで見えるようにする */
     .item + .item {
       margin-top: -120px;
+      transition: margin-top 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* 面が反対側まで広がっている間は、次の項目が面にかぶるので重ねない。開閉の動きと同じ長さで下げる */
+    .item[data-cross]:has(.item__more.is-open) + .item {
+      margin-top: 0;
+      transition-duration: 520ms;
+    }
+
+    :global(html:not(.js)) .item[data-cross]:has(.item__more[open]) + .item {
+      margin-top: 0;
     }
 
     .item__head {
@@ -506,6 +550,13 @@ const pair = (item: string) => {
       const label = summary.querySelector<HTMLElement>(open ? '.item__close' : '.item__open')!;
       label.animate([{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], { duration: 260, easing: EASE });
     };
+    // 線をまたいで開く面は、見出しのある側から反対側へ広げて見せる。外へ 40px 出しているのは影を切らないため
+    const FULL = 'inset(-40px)';
+    const half = () => {
+      const item = more.closest<HTMLElement>('.item')!;
+      if (!item.hasAttribute('data-cross') || !matchMedia('(min-width: 900px)').matches) return FULL;
+      return item.dataset.side === 'left' ? 'inset(-40px 50% -40px -40px)' : 'inset(-40px -40px -40px 50%)';
+    };
     [...body.children].forEach((c, i) => (c as HTMLElement).style.setProperty('--n', String(i)));
     let run: Animation | null = null;
     // ページ内検索などで、押さずに開いたときも文言と矢印を合わせる
@@ -521,9 +572,9 @@ const pair = (item: string) => {
     // 余白と隙間も一緒に0まで縮める
     const snap = () => {
       const s = getComputedStyle(body);
-      return { height: s.height, paddingTop: s.paddingTop, paddingBottom: s.paddingBottom, marginTop: s.marginTop, opacity: s.opacity };
+      return { height: s.height, paddingTop: s.paddingTop, paddingBottom: s.paddingBottom, marginTop: s.marginTop, opacity: s.opacity, clipPath: s.clipPath === 'none' ? FULL : s.clipPath };
     };
-    const shut = { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', opacity: '0' };
+    const shut = () => ({ height: '0px', paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', opacity: '0', clipPath: half() });
 
     summary.addEventListener('click', (ev) => {
       ev.preventDefault();
@@ -535,7 +586,7 @@ const pair = (item: string) => {
       if (closing) {
         flip(false);
         more.classList.add('is-closing');
-        run = body.animate([from ?? snap(), shut], { duration: 360, easing: EASE });
+        run = body.animate([from ?? snap(), shut()], { duration: 360, easing: EASE });
         run.onfinish = () => {
           more.open = false;
           more.classList.remove('is-closing');
@@ -549,7 +600,7 @@ const pair = (item: string) => {
       more.open = true;
       const to = { ...snap(), opacity: '1' };
       more.classList.remove('is-entering');
-      run = body.animate([from ?? { ...shut, opacity: '1' }, to], { duration: 520, easing: EASE });
+      run = body.animate([from ?? { ...shut(), opacity: '1' }, to], { duration: 520, easing: EASE });
       run.onfinish = done;
     });
   }
