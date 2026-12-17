@@ -25,8 +25,8 @@ const counters = tools.filter((t) => t.counter);
 const demos = tools.filter((t) => t.demo);
 const clips = tools.filter((t) => t.clip);
 const shots = tools.filter((t) => !t.noShot);
-// 見本か画像があれば、広い画面では全文の面を中央の線の反対側まで広げる。文章だけの項目は広げても反対側が空くので、元の幅のまま
-const cross = demos.length + shots.length + clips.length > 0 || undefined;
+// 画像か動画があれば、広い画面では全文の面を中央の線の反対側まで広げる。文章だけの項目は広げても反対側が空くので、元の幅のまま
+const cross = shots.length + clips.length > 0 || undefined;
 
 // 原稿の「- 語：説明」が続く所は定義リストに、「- 」だけなら箇条書きにまとめる
 type Block = { p: string } | { list: string[] };
@@ -81,27 +81,33 @@ const pair = (item: string) => {
     <details class="item__more" data-more>
       <summary class="item__summary"><span class="item__open">くわしく読む</span><span class="item__close">閉じる</span></summary>
       <div class="item__body">
-        <div class="item__text">
-          {blocks.map((b) =>
-            'p' in b ? (
-              <p>{b.p}</p>
-            ) : b.list.every((x) => pair(x)) ? (
-              <dl class="item__dl">
-                {b.list.map((x) => (
-                  <div>
-                    <dt>{pair(x)![0]}</dt>
-                    <dd>{pair(x)![1]}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <ul class="item__ul">{b.list.map((x) => <li>{x}</li>)}</ul>
-            ),
-          )}
+        <div class="item__col">
+          <div class="item__text">
+            {blocks.map((b) =>
+              'p' in b ? (
+                <p>{b.p}</p>
+              ) : b.list.every((x) => pair(x)) ? (
+                <dl class="item__dl">
+                  {b.list.map((x) => (
+                    <div>
+                      <dt>{pair(x)![0]}</dt>
+                      <dd>{pair(x)![1]}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <ul class="item__ul">{b.list.map((x) => <li>{x}</li>)}</ul>
+              ),
+            )}
+          </div>
+          {demos.map((t) => <Demo kind={t.demo!} />)}
         </div>
-        {demos.map((t) => <Demo kind={t.demo!} />)}
-        {shots.map((t) => <Shot id={t.id} alt={`${t.match}の画面`} variant="full" />)}
-        {clips.map((t) => <Clip {...t.clip!} />)}
+        {cross && (
+          <div class="item__col">
+            {shots.map((t) => <Shot id={t.id} alt={`${t.match}の画面`} variant="full" />)}
+            {clips.map((t) => <Clip {...t.clip!} />)}
+          </div>
+        )}
       </div>
     </details>
   </div>
@@ -347,6 +353,14 @@ const pair = (item: string) => {
     color: var(--ink);
   }
 
+  /* 1つ目の列に文章と見本、2つ目の列に画像と動画。広い画面で線をまたいで開くときだけ左右に並べる */
+  .item__col {
+    display: grid;
+    align-content: start;
+    gap: 24px;
+    min-width: 0;
+  }
+
   .item__text {
     max-width: 34em;
   }
@@ -449,28 +463,20 @@ const pair = (item: string) => {
     }
 
     /* 全文の面を、中央の線をまたいで反対側の端まで広げる。札の幅は「半分 − 56px」なので、2倍して左右の 56px を足すと全幅になる。
-       見出しが左右どちらでも、文章は左・見本と画像と動画は右に置く。
-       列を分ける囲みは作らず、float で左右に積む */
+       見出しが左右どちらでも、文章と見本は左・画像と動画は右に置く */
     .item[data-cross] .item__body {
-      display: flow-root;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
       width: calc(200% + 112px);
-      padding-bottom: 0;
     }
 
     .item[data-cross][data-side='right'] .item__body {
       margin-left: calc(-100% - 112px);
     }
 
-    .item[data-cross] .item__body > :global(*) {
-      float: right;
-      clear: right;
-      width: calc(50% - 20px);
-      margin: 0 0 24px;
-    }
-
-    .item[data-cross] .item__body > .item__text {
-      float: left;
+    .item[data-cross] .item__text {
       max-width: none;
+      margin-left: 0;
     }
 
     /* 前の項目の下半分と高さを重ね、左右が互い違いに並んで見えるようにする */
