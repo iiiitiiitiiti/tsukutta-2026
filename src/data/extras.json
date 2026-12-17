@@ -24,5 +24,6 @@
   { "id": "kakeibo", "match": "かけいぼ", "icon": "wallet", "lead": "共通の財布から出たお金を複数人で記録する家計簿" },
   { "id": "linux-command", "match": "Linux コマンド練習", "icon": "square-terminal", "lead": "練習用の画面でLinuxのコマンドを打って覚えるアプリ" },
   { "id": "mainichi-mondaishu", "match": "毎日の問題集", "icon": "calendar-check", "lead": "分野ごとに毎日10問を解く4択の問題集", "counter": { "value": "143", "unit": "問" } },
-  { "id": "karui-pdf", "match": "Karui PDF", "icon": "file-text", "lead": "コメントの一覧が読める軽いPDFビューア" }
+  { "id": "karui-pdf", "match": "Karui PDF", "icon": "file-text", "lead": "コメントの一覧が読める軽いPDFビューア" },
+  { "id": "karui-md", "match": "Karui MD", "icon": "file-pen-line", "lead": "Markdownの文書を整った形で読み、部分ごとに直せるアプリ" }
 ]
