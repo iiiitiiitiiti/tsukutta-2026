@@ -100,8 +100,8 @@ const pair = (item: string) => {
           )}
         </div>
         {demos.map((t) => <Demo kind={t.demo!} />)}
-        {clips.map((t) => <Clip {...t.clip!} />)}
         {shots.map((t) => <Shot id={t.id} alt={`${t.match}の画面`} variant="full" />)}
+        {clips.map((t) => <Clip {...t.clip!} />)}
       </div>
     </details>
   </div>
@@ -449,34 +449,28 @@ const pair = (item: string) => {
     }
 
     /* 全文の面を、中央の線をまたいで反対側の端まで広げる。札の幅は「半分 − 56px」なので、2倍して左右の 56px を足すと全幅になる。
-       文章は見出しと同じ側に残し、1つ目の見本か画像を線の反対側に、2つ目を文章の下に、3つ目をまた反対側に置く。
-       動画の部品は script を一緒に置くことがあるので、数えるときに除く。
-       列を分ける囲みを作ると狭い画面での並び順が変わるので、float で左右に積む */
+       見出しが左右どちらでも、文章は左・見本と画像と動画は右に置く。
+       列を分ける囲みは作らず、float で左右に積む */
     .item[data-cross] .item__body {
-      --own: left;
-      --far: right;
       display: flow-root;
       width: calc(200% + 112px);
       padding-bottom: 0;
     }
 
     .item[data-cross][data-side='right'] .item__body {
-      --own: right;
-      --far: left;
       margin-left: calc(-100% - 112px);
     }
 
     .item[data-cross] .item__body > :global(*) {
-      float: var(--own);
-      clear: var(--own);
+      float: right;
+      clear: right;
       width: calc(50% - 20px);
-      max-width: none;
       margin: 0 0 24px;
     }
 
-    .item[data-cross] .item__body > :global(:nth-child(even of :not(script))) {
-      float: var(--far);
-      clear: var(--far);
+    .item[data-cross] .item__body > .item__text {
+      float: left;
+      max-width: none;
     }
 
     /* 前の項目の下半分と高さを重ね、左右が互い違いに並んで見えるようにする */
