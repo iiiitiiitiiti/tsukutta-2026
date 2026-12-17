@@ -1,0 +1,55 @@
+---
+// 動画を止める・動かす丸いボタン。年表の中の動画と、大きく見る窓の両方で使う。
+// 大きさと置き場所は使う側が決める（--toggle で直径を変える）
+import { iconSvg } from '../lib/icon';
+---
+<button class="toggle" type="button" aria-label="動画を再生する" data-clip-toggle hidden>
+  <span class="toggle__play" aria-hidden="true" set:html={iconSvg('play')} />
+  <span class="toggle__pause" aria-hidden="true" set:html={iconSvg('pause')} />
+</button>
+
+<style>
+  .toggle {
+    display: grid;
+    place-items: center;
+    width: var(--toggle, 32px);
+    height: var(--toggle, 32px);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: var(--float);
+    color: var(--ink);
+    cursor: pointer;
+    transition: scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .toggle[hidden] {
+    display: none;
+  }
+
+  .toggle span {
+    display: grid;
+  }
+
+  .toggle :global(svg) {
+    width: calc(var(--toggle, 32px) / 2);
+    height: calc(var(--toggle, 32px) / 2);
+    stroke-width: 2.25;
+  }
+
+  .toggle .toggle__pause,
+  .toggle.is-playing .toggle__play {
+    display: none;
+  }
+
+  .toggle.is-playing .toggle__pause {
+    display: grid;
+  }
+
+  @media (hover: hover) {
+    .toggle:hover {
+      scale: 1.12;
+    }
+  }
+</style>

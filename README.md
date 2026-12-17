@@ -30,7 +30,7 @@ npm run import -- <パス>  # 別の場所の原稿を読む
 
 ## 動画
 
-extras に `"clip": { "src", "alt", "caption" }` を書き、`public/clips/<src>.mp4`（音なし）と、動き出す前に見せる同名の `.webp` を置くと、全文の中のスクショの下に動画が出る（`src/components/Clip.astro`）。画面に入ると動き、右下のボタンで止められる。撮り方は `docs/decisions/032`。
+extras に `"clip": { "src", "alt", "caption" }` を書き、`public/clips/<src>.mp4`（音なし）と、動き出す前に見せる同名の `.webp` を置くと、全文の中のスクショの下に動画が出る（`src/components/Clip.astro`）。画面に入ると動き、左下のボタンで止められる。押すとスクショと同じ窓で大きく出る。撮り方は `docs/decisions/032`。
 
 ## 日本語のフォント
 

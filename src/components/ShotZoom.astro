@@ -1,13 +1,16 @@
 ---
-// スクショを画面いっぱいに大きく見る窓。ページに1つだけ置き、押されたスクショを中に入れて開く。
+// スクショと動画を画面いっぱいに大きく見る窓。ページに1つだけ置き、押されたものを中に入れて開く。
 // 年表の中のスクショは幅が狭く、画面の中の文字が読めないため。
 // スクリプトが動かないときは、スクショのリンクがそのまま画像を開く
 import { iconSvg } from '../lib/icon';
+import ClipToggle from './ClipToggle.astro';
 ---
 <dialog class="zoom" aria-label="大きく見る" data-zoom-box>
   <div class="zoom__pan" data-zoom-pan>
     <img class="zoom__img" alt="" data-zoom-img />
+    <video class="zoom__img" muted loop playsinline hidden data-zoom-video></video>
   </div>
+  <div class="zoom__toggle"><ClipToggle /></div>
   <form method="dialog">
     <button class="zoom__close"><span class="zoom__x" aria-hidden="true" set:html={iconSvg('x')} />閉じる</button>
   </form>
@@ -49,6 +52,33 @@ import { iconSvg } from '../lib/icon';
     margin: auto;
     border-radius: 8px;
     cursor: zoom-out;
+  }
+
+  /* 動画は画面の外の動きを見落とすので、狭い画面でも全体を収める。そのぶん左右の余白をなくして大きく出す */
+  video.zoom__img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 96px);
+  }
+
+  .zoom__pan:has(video:not([hidden])) {
+    padding-inline: 0;
+  }
+
+  .zoom__img[hidden] {
+    display: none;
+  }
+
+  .zoom__toggle {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    --toggle: 44px;
+  }
+
+  .zoom__toggle :global(:focus-visible) {
+    outline-color: #fff;
   }
 
   @media (min-width: 900px) {
@@ -99,10 +129,55 @@ import { iconSvg } from '../lib/icon';
 </style>
 
 <script>
+  import { bindToggle } from '../lib/clipToggle';
+
   const box = document.querySelector<HTMLDialogElement>('[data-zoom-box]');
   if (box && typeof box.showModal === 'function') {
     const big = box.querySelector<HTMLImageElement>('[data-zoom-img]')!;
+    const film = box.querySelector<HTMLVideoElement>('[data-zoom-video]')!;
+    const toggle = box.querySelector<HTMLButtonElement>('[data-clip-toggle]')!;
     const pan = box.querySelector<HTMLElement>('[data-zoom-pan]')!;
+    // 大きく見ている動画の、年表の中にある元の動画
+    let from: HTMLVideoElement | null = null;
+    bindToggle(film, toggle);
+
+    const open = () => {
+      big.hidden = !!from;
+      film.hidden = toggle.hidden = !from;
+      box.showModal();
+      pan.scrollTo(0, 0);
+      box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+    };
+
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-zoom-clip]')) {
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        const small = button.closest('[data-clip]')!.querySelector('video')!;
+        from = small;
+        small.pause();
+        film.width = small.width;
+        film.height = small.height;
+        film.setAttribute('aria-label', small.getAttribute('aria-label') ?? '');
+        film.src = small.src;
+        // 年表の中で見ていた続きから動かす
+        film.addEventListener('loadedmetadata', () => (film.currentTime = small.currentTime), { once: true });
+        open();
+        if (!small.hasAttribute('data-stopped')) film.play().catch(() => {});
+      });
+    }
+
+    // 閉じたら、止めたかどうかと見ていた位置を元の動画に戻す
+    box.addEventListener('close', () => {
+      if (!from) return;
+      from.currentTime = film.currentTime;
+      from.toggleAttribute('data-stopped', film.paused);
+      if (!film.paused) from.play().catch(() => {});
+      film.pause();
+      film.removeAttribute('src');
+      film.load();
+      from = null;
+    });
+
     document.addEventListener('click', (ev) => {
       const link = (ev.target as Element).closest<HTMLAnchorElement>('a[data-zoom]');
       // 別のタブで開く押し方（Ctrl・Shift・⌘ を押しながら）は、ブラウザに任せる
@@ -114,9 +189,7 @@ import { iconSvg } from '../lib/icon';
       big.setAttribute('height', small.getAttribute('height') ?? '');
       big.alt = small.alt;
       big.src = link.href;
-      box.showModal();
-      pan.scrollTo(0, 0);
-      box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+      open();
     });
     box.addEventListener('click', (ev) => {
       if (!(ev.target as Element).closest('button')) box.close();
