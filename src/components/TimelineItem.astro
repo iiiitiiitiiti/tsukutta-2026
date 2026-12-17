@@ -5,8 +5,9 @@
 import Shot from './Shot.astro';
 import Counter from './Counter.astro';
 import Demo from './Demo.astro';
+import Clip from './Clip.astro';
 
-type Extra = { id: string; match: string; icon?: string; lead?: string; counter?: { value: string; unit: string }; demo?: string; noShot?: boolean };
+type Extra = { id: string; match: string; icon?: string; lead?: string; counter?: { value: string; unit: string }; demo?: string; clip?: { src: string; alt: string; caption: string }; noShot?: boolean };
 interface Props {
   date: string;
   month: number;
@@ -22,6 +23,7 @@ const { month, day, title, paragraphs, tools, side, first, anchor } = Astro.prop
 const single = tools.length === 1 ? tools[0] : null;
 const counters = tools.filter((t) => t.counter);
 const demos = tools.filter((t) => t.demo);
+const clips = tools.filter((t) => t.clip);
 const shots = tools.filter((t) => !t.noShot);
 
 // 原稿の「- 語：説明」が続く所は定義リストに、「- 」だけなら箇条書きにまとめる
@@ -97,6 +99,7 @@ const pair = (item: string) => {
         </div>
         {demos.map((t) => <Demo kind={t.demo!} />)}
         {shots.map((t) => <Shot id={t.id} alt={`${t.match}の画面`} variant="full" />)}
+        {clips.map((t) => <Clip {...t.clip!} />)}
       </div>
     </details>
   </div>

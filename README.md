@@ -28,6 +28,10 @@ npm run import -- <パス>  # 別の場所の原稿を読む
 
 `public/shots/<extras の id>.webp`（あれば同名の `.avif` も）を置くと、全文の中の準備中の枠が写真に替わる。年表の丸い小窓はアイコンのまま。冒頭の棚の画像は `tana-overview`。写真は押すと画面いっぱいに大きく出る（`src/components/ShotZoom.astro`）。狭い画面では横にはみ出す大きさで出し、横に動かして見る。
 
+## 動画
+
+extras に `"clip": { "src", "alt", "caption" }` を書き、`public/clips/<src>.mp4`（音なし）と、動き出す前に見せる同名の `.webp` を置くと、全文の中のスクショの下に動画が出る（`src/components/Clip.astro`）。画面に入ると動き、右下のボタンで止められる。撮り方は `docs/decisions/032`。
+
 ## 日本語のフォント
 
 日本語の字は、このページに出てくる字だけを入れた1ファイル `src/assets/fonts/page-jp.woff2`（約185KB）で出す。Noto Sans JP の全部の字から、ビルド結果に出てくる字と、かな・英数字・約物だけを抜き出したもの。

@@ -17,7 +17,7 @@ import ShotZoom from '../components/ShotZoom.astro';
 import advent from '../data/advent.json';
 import { iconSvg } from '../lib/icon';
 
-type Extra = { id: string; match: string; icon?: string; lead?: string; counter?: { value: string; unit: string }; demo?: string; noShot?: boolean };
+type Extra = { id: string; match: string; icon?: string; lead?: string; counter?: { value: string; unit: string }; demo?: string; clip?: { src: string; alt: string; caption: string }; noShot?: boolean };
 type Entry = { date: string; month: number; day: number; title: string; paragraphs: string[]; hasImage: boolean; tools: string[] };
 type TextSection = { type: 'text'; heading: string; paragraphs: string[]; hasImage: boolean };
 type MonthSection = { type: 'month'; heading: string; month: number; entries: Entry[] };

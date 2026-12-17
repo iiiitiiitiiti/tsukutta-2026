@@ -1,0 +1,130 @@
+---
+// 音の無い短い動画。public/clips/<src>.mp4 と、動き出す前に見せる同名の .webp を置いて使う。
+// 画面に入ったら動き、出たら止まる。5秒を超えて動き続けるので、いつでも止められるボタンを付ける。
+// スクリプトが動かないときは、ブラウザの操作欄（controls）で再生する
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { imageMetadata } from 'astro/assets/utils';
+import { iconSvg } from '../lib/icon';
+
+interface Props {
+  src: string;
+  alt: string;
+  caption: string;
+}
+const { src, alt, caption } = Astro.props;
+const url = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/clips/${src}`;
+const size = await imageMetadata(readFileSync(resolve(process.cwd(), 'public/clips', `${src}.webp`)));
+---
+<figure class="clip" data-clip>
+  <div class="clip__frame">
+    <video class="clip__video" src={`${url}.mp4`} poster={`${url}.webp`} width={size.width} height={size.height} aria-label={alt} preload="none" muted loop playsinline controls></video>
+    <button class="clip__toggle" type="button" aria-label="動画を再生する" hidden>
+      <span class="clip__play" aria-hidden="true" set:html={iconSvg('play')} />
+      <span class="clip__pause" aria-hidden="true" set:html={iconSvg('pause')} />
+    </button>
+  </div>
+  <figcaption class="clip__caption">{caption}</figcaption>
+</figure>
+
+<style>
+  .clip {
+    margin: 0;
+  }
+
+  .clip__frame {
+    position: relative;
+  }
+
+  .clip__video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px var(--rule);
+  }
+
+  .clip__toggle {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: var(--float);
+    color: var(--ink);
+    cursor: pointer;
+    transition: scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .clip__toggle[hidden] {
+    display: none;
+  }
+
+  .clip__toggle span {
+    display: grid;
+  }
+
+  .clip__toggle :global(svg) {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.25;
+  }
+
+  .clip__pause,
+  .is-playing .clip__play {
+    display: none;
+  }
+
+  .is-playing .clip__pause {
+    display: grid;
+  }
+
+  @media (hover: hover) {
+    .clip__toggle:hover {
+      scale: 1.12;
+    }
+  }
+
+  .clip__caption {
+    margin-top: 8px;
+    color: var(--ink-soft);
+    font-size: 13px;
+  }
+</style>
+
+<script>
+  for (const clip of document.querySelectorAll<HTMLElement>('[data-clip]')) {
+    const video = clip.querySelector('video')!;
+    const button = clip.querySelector('button')!;
+    // 自分で止めた動画は、画面に戻ってきても動かさない
+    let stopped = false;
+    video.controls = false;
+    button.hidden = false;
+    const show = () => {
+      clip.classList.toggle('is-playing', !video.paused);
+      button.setAttribute('aria-label', video.paused ? '動画を再生する' : '動画を止める');
+    };
+    video.addEventListener('play', show);
+    video.addEventListener('pause', show);
+    // 省電力の設定などで自動で動かせないときは、ボタンで再生してもらう
+    const play = () => video.play().catch(show);
+    button.addEventListener('click', () => {
+      stopped = !video.paused;
+      if (stopped) video.pause();
+      else play();
+    });
+    new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) video.pause();
+        else if (!stopped) play();
+      },
+      { threshold: 0.4 },
+    ).observe(video);
+  }
+</script>
