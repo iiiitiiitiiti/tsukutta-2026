@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import { imageMetadata } from 'astro/assets/utils';
 import { iconSvg } from '../lib/icon';
 import ClipToggle from './ClipToggle.astro';
+import Phrase from './Phrase.astro';
 
 interface Props {
   src: string;
@@ -26,7 +27,7 @@ const size = await imageMetadata(readFileSync(resolve(process.cwd(), 'public/cli
     </button>
     <div class="clip__toggle"><ClipToggle /></div>
   </div>
-  <figcaption class="clip__caption">{caption}</figcaption>
+  <figcaption class="clip__caption"><Phrase text={caption} /></figcaption>
 </figure>
 
 <style>

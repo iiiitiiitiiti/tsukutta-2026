@@ -131,11 +131,18 @@ const all = Array.from({ length: last - 3 }, (_, i) => i + 4);
     links.forEach((el, m) => el.setAttribute('aria-current', String(m === month)));
   };
 
-  // 画面の上から3分の1あたりを横切る細い帯に入った月を「今の月」とする
+  // 画面の上から3分の1あたりを横切る細い帯に入った月を「今の月」とする。
+  // どの月も入っていないとき（表紙・自己紹介・おわりに）は、どれも光らせない
+  const inside = new Set<number>();
   const sections = [...document.querySelectorAll<HTMLElement>('.tl-month[data-month]')];
   const observer = new IntersectionObserver(
     (entries) => {
-      for (const e of entries) if (e.isIntersecting) show(Number((e.target as HTMLElement).dataset.month));
+      for (const e of entries) {
+        const month = Number((e.target as HTMLElement).dataset.month);
+        if (e.isIntersecting) inside.add(month);
+        else inside.delete(month);
+      }
+      show(Math.max(0, ...inside));
     },
     { rootMargin: '-33% 0px -66% 0px' },
   );

@@ -94,6 +94,11 @@ p + p {
   margin-top: 0.9em;
 }
 
+/* 途中で折り返さない所（src/lib/phrase.ts が分ける） */
+.keep {
+  white-space: nowrap;
+}
+
 :focus-visible {
   outline: 3px solid var(--ci);
   outline-offset: 3px;
@@ -244,4 +249,73 @@ p + p {
   max-width: 640px;
   margin: 48px auto 0;
   text-align: left;
+}
+
+/* 印刷と PDF 保存。スクロールに合わせて出す項目・回る数字・流れるエンドロールは、
+   まだ出ていない状態のまま紙に写ってしまうので、出そろった形にして並べる */
+@media print {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  [data-reveal],
+  [data-reveal]::before,
+  .item__node,
+  .item__card,
+  .tl-month__name,
+  .tl-month__count,
+  .tl-next__inner::before,
+  .tl-next__num,
+  .tl-next__text {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+  }
+
+  .tl-next__inner::before {
+    opacity: 0.5 !important;
+  }
+
+  .item,
+  .clip,
+  .roll__row {
+    break-inside: avoid;
+  }
+
+  .counter__value > [aria-hidden] {
+    display: none;
+  }
+
+  .counter__value .counter__sr {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    clip-path: none !important;
+  }
+
+  .roll__frame {
+    display: grid !important;
+    height: auto !important;
+    padding: 96px 20px !important;
+    overflow: visible !important;
+  }
+
+  .roll__list,
+  .roll__end {
+    position: static !important;
+    translate: none !important;
+  }
+
+  .roll__head,
+  .roll__fin {
+    margin-bottom: 0 !important;
+    opacity: 1 !important;
+  }
+
+  .roll__ctl {
+    display: none;
+  }
 }

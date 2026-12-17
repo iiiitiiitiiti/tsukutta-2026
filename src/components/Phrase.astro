@@ -1,0 +1,10 @@
+---
+// 文を、最後の行に1〜2字だけが残らない形で出す
+import { phrase } from '../lib/phrase';
+
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+---
+{phrase(text).map((p) => (p.keep ? <span class="keep">{p.text}</span> : p.text))}
