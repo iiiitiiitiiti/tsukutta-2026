@@ -28,7 +28,7 @@ const src = `${base}/shots/${id}`;
     <span class="thumb__icon" set:html={svg} />
   </span>
 ) : (
-  <figure class="full">
+  <figure class:list={['full', { 'full--tall': size && size.height > size.width }]}>
     {hasWebp ? (
       <a class="full__zoom" href={`${src}.webp`} aria-label={`${alt}を大きく見る`} data-zoom>
         <picture>{hasAvif && <source srcset={`${src}.avif`} type="image/avif" />}<img src={`${src}.webp`} alt={alt} width={size?.width} height={size?.height} loading="lazy" decoding="async" /></picture>
@@ -84,6 +84,21 @@ const src = `${base}/shots/${id}`;
   .full__empty {
     border-radius: 10px;
     box-shadow: 0 0 0 1px var(--rule);
+  }
+
+  /* スマホの縦長の画面は高さを抑えて中央に置く。押せば全体を大きく見られる */
+  .full--tall .full__zoom {
+    width: fit-content;
+    margin-inline: auto;
+  }
+
+  .full--tall img {
+    width: auto;
+    max-height: min(640px, 80vh);
+  }
+
+  .full--tall .full__caption {
+    text-align: center;
   }
 
   .full__zoom {

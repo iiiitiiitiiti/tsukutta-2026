@@ -8,7 +8,7 @@ import Demo from './Demo.astro';
 import Clip from './Clip.astro';
 import Phrase from './Phrase.astro';
 
-type Extra = { id: string; match: string; icon?: string; lead?: string; counter?: { value: string; unit: string }; demo?: string; clip?: { src: string; alt: string; caption: string }; noShot?: boolean };
+type Extra = { id: string; match: string; icon?: string; lead?: string; counter?: { value: string; unit: string }; demo?: string; clip?: { src: string; alt: string; caption: string }; noShot?: boolean; shots?: { file: string; caption: string }[] };
 interface Props {
   date: string;
   month: number;
@@ -105,7 +105,7 @@ const pair = (item: string) => {
         </div>
         {cross && (
           <div class="item__col">
-            {shots.map((t) => <Shot id={t.id} alt={`${t.match}の画面`} variant="full" />)}
+            {shots.flatMap((t) => t.shots ?? [{ file: t.id, caption: `${t.match}の画面` }]).map((s) => <Shot id={s.file} alt={s.caption} variant="full" />)}
             {clips.map((t) => <Clip {...t.clip!} />)}
           </div>
         )}
