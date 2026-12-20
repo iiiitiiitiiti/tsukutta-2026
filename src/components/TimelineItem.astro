@@ -580,6 +580,16 @@ const pair = (item: string) => {
     };
     const shut = () => ({ height: '0px', paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', opacity: '0', clipPath: half() });
 
+    // 「すべて開く」（OpenAll.astro）から来たときは、動きを付けずにすぐ切り替える
+    more.addEventListener('more:set', (ev) => {
+      const open = (ev as CustomEvent<boolean>).detail;
+      run?.cancel();
+      done();
+      more.classList.remove('is-closing', 'is-entering');
+      more.classList.toggle('is-open', open);
+      more.open = open;
+    });
+
     summary.addEventListener('click', (ev) => {
       ev.preventDefault();
       const from = run ? snap() : null;

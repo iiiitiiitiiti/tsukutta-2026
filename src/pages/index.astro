@@ -15,6 +15,7 @@ import HeroShelf from '../components/HeroShelf.astro';
 import Finale from '../components/Finale.astro';
 import AdventNav from '../components/AdventNav.astro';
 import ShotZoom from '../components/ShotZoom.astro';
+import OpenAll from '../components/OpenAll.astro';
 import advent from '../data/advent.json';
 import { iconSvg } from '../lib/icon';
 
@@ -122,6 +123,7 @@ const description = `Webデザイナーが今年AIに頼んで作ったアプリ
       </section>
     ))}
 
+    <OpenAll />
     <div class="tl">
       {monthSections.map((s, i) => (
         <section class="tl-month" id={`m${s.month}`} data-month={s.month} data-single={s.entries.length === 1} aria-labelledby={`mh${s.month}`} style={`--c-next: ${monthSections[i + 1] ? `var(--b${monthSections[i + 1].month})` : 'var(--bg)'}`}>

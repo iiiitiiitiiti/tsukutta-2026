@@ -1,0 +1,89 @@
+---
+// 年表の頭に置く「すべて開く」ボタン。全項目の「くわしく読む」をまとめて開き、もう一度押すとまとめて閉じる。
+// 開閉はスクリプトが要るので、スクリプトが動くまでは出さない
+---
+<div class="open-all">
+  <button class="open-all__btn" type="button" data-open-all hidden aria-pressed="false">
+    <span class="open-all__label" data-label>すべて開く</span>
+  </button>
+</div>
+
+<style>
+  .open-all {
+    display: flex;
+    justify-content: center;
+    padding: 8px 20px 24px;
+  }
+
+  .open-all__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: var(--float), inset 0 0 0 1px var(--rule);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .open-all__btn[hidden] {
+    display: none;
+  }
+
+  /* 矢印は「くわしく読む」と同じ形。開いているときは上を向く */
+  .open-all__btn::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    rotate: 45deg;
+    translate: 0 -2px;
+    transition: rotate 250ms, translate 250ms;
+  }
+
+  .open-all__btn[aria-pressed='true']::after {
+    rotate: 225deg;
+    translate: 0 2px;
+  }
+
+  @media (hover: hover) {
+    .open-all__btn:hover {
+      scale: 1.04;
+    }
+  }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-open-all]');
+  const all = [...document.querySelectorAll<HTMLDetailsElement>('[data-more]')];
+  if (btn && all.length) {
+    const label = btn.querySelector<HTMLElement>('[data-label]')!;
+    // 1つずつ開け閉めしたあとも、全部開いているかどうかで文言を合わせる
+    const sync = () => {
+      const open = all.every((d) => d.classList.contains('is-open'));
+      btn.setAttribute('aria-pressed', String(open));
+      label.textContent = open ? 'すべて閉じる' : 'すべて開く';
+    };
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-pressed') !== 'true';
+      // 開け閉めは TimelineItem.astro の各項目が受け持つ。まとめて動かすときは動きを付けずに切り替える
+      for (const d of all) d.dispatchEvent(new CustomEvent('more:set', { detail: open }));
+      sync();
+    });
+    // 押した瞬間に合わせる。toggle は閉じる動きが終わってから届くので、それだけだと文言が遅れる
+    for (const d of all) {
+      d.addEventListener('toggle', sync);
+      d.querySelector('summary')?.addEventListener('click', () => queueMicrotask(sync));
+    }
+    btn.hidden = false;
+    sync();
+  }
+</script>
