@@ -7,6 +7,7 @@ import Counter from './Counter.astro';
 import Demo from './Demo.astro';
 import Clip from './Clip.astro';
 import Phrase from './Phrase.astro';
+import Lead from './Lead.astro';
 
 type Extra = { id: string; match: string; icon?: string; lead?: string; counter?: { value: string; unit: string }; demo?: string; clip?: { src: string; alt: string; caption: string }; noShot?: boolean; shots?: { file: string; caption: string }[] };
 interface Props {
@@ -53,7 +54,7 @@ const pair = (item: string) => {
         <Shot id={single.id} alt={`${single.match}の画面`} variant="thumb" icon={single.icon} />
         <div>
           <h3 class="item__title">{title}</h3>
-          {single.lead && <p class="item__lead"><Phrase text={single.lead} /></p>}
+          {single.lead && <p class="item__lead"><Lead text={single.lead} /></p>}
         </div>
       </div>
     ) : (
@@ -65,7 +66,7 @@ const pair = (item: string) => {
               <Shot id={t.id} alt={`${t.match}の画面`} variant="thumb" icon={t.icon} />
               <div>
                 <p class="item__tool-name">{t.match}</p>
-                {t.lead && <p class="item__lead"><Phrase text={t.lead} /></p>}
+                {t.lead && <p class="item__lead"><Lead text={t.lead} /></p>}
               </div>
             </li>
           ))}
@@ -209,7 +210,7 @@ const pair = (item: string) => {
     color: var(--on-c);
     font-size: 14px;
     line-height: 1.7;
-    /* 短い一言なので、言葉の途中では折り返さない */
+    /* 短い一言なので、言葉の途中では折り返さない。区切りでの折り返しは Lead.astro */
     word-break: auto-phrase;
     text-wrap: pretty;
   }
