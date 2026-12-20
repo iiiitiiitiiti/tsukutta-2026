@@ -29,3 +29,7 @@
 ## 記録の置き場
 
 `note-articles/essay/今年つくったもの.md.tsuzuri/`（git の対象外。.gitignore に `*.tsuzuri/` を足した）。消すと git では戻せない。
+
+## 追記（2026-12-20）
+
+QUIZ ATLAS のカードの一言（extras.json の lead）も「約5万問の集計と、作問の資料」に直した（本人の依頼）。
