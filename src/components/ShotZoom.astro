@@ -61,6 +61,12 @@ import ClipToggle from './ClipToggle.astro';
     cursor: zoom-out;
   }
 
+  /* 画像は2本指で広げて大きくし、1本指で動かして見る。ブラウザの拡大やスクロールに取られないよう、指の動きはスクリプトで受ける */
+  img.zoom__img {
+    touch-action: none;
+    transform-origin: 0 0;
+  }
+
   /* 動画は画面の外の動きを見落とすので、狭い画面でも全体を収める。そのぶん左右の余白をなくして大きく出す */
   video.zoom__img {
     width: auto;
@@ -148,7 +154,106 @@ import ClipToggle from './ClipToggle.astro';
     let from: HTMLVideoElement | null = null;
     bindToggle(film, toggle);
 
+    // 2本指で広げると画像を大きくし、大きいあいだは1本指で動かせる。PC のトラックパッドの広げる動きでも同じ
+    const MAX = 4;
+    let scale = 1;
+    let tx = 0;
+    let ty = 0;
+    // 指を動かしたあとの「押した」はページを閉じる合図にしない
+    let gestured = false;
+    const pts = new Map<number, { x: number; y: number }>();
+    let start: { s: number; tx: number; ty: number; mx: number; my: number; d: number } | null = null;
+    const base = () => {
+      const r = big.getBoundingClientRect();
+      return { l: r.left - tx, t: r.top - ty, w: r.width / scale, h: r.height / scale };
+    };
+    const apply = () => {
+      big.style.transform = scale === 1 ? '' : `translate(${tx}px, ${ty}px) scale(${scale})`;
+    };
+    // 大きくした画像が元の枠から離れて、黒い所だけが見える状態にならないようにする
+    const clamp = (b: { w: number; h: number }) => {
+      tx = Math.min(0, Math.max(b.w * (1 - scale), tx));
+      ty = Math.min(0, Math.max(b.h * (1 - scale), ty));
+    };
+    const reset = () => {
+      scale = 1;
+      tx = ty = 0;
+      pts.clear();
+      start = null;
+      apply();
+    };
+    // (x, y) の点を画面の同じ所に留めたまま、倍率を s にする
+    const zoomAt = (s: number, x: number, y: number, from0 = { s: scale, tx, ty }) => {
+      const b = base();
+      const next = Math.min(MAX, Math.max(1, s));
+      const lx = (x - b.l - from0.tx) / from0.s;
+      const ly = (y - b.t - from0.ty) / from0.s;
+      scale = next;
+      tx = x - b.l - lx * next;
+      ty = y - b.t - ly * next;
+      clamp(b);
+      apply();
+    };
+    const begin = () => {
+      const [a, b] = [...pts.values()];
+      start = b
+        ? { s: scale, tx, ty, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }
+        : { s: scale, tx, ty, mx: a.x, my: a.y, d: 0 };
+    };
+    big.addEventListener('pointerdown', (ev) => {
+      // 指が画像の外へ出ても動きを受け続ける。受けられない押し方のときは、そのまま続ける
+      try {
+        big.setPointerCapture(ev.pointerId);
+      } catch {}
+      if (pts.size === 0) gestured = false;
+      pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pts.size > 1) gestured = true;
+      begin();
+    });
+    big.addEventListener('pointermove', (ev) => {
+      if (!pts.has(ev.pointerId) || !start) return;
+      pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      const [a, b] = [...pts.values()];
+      if (b && start.d > 0) {
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const k = Math.hypot(a.x - b.x, a.y - b.y) / start.d;
+        // 広げた分だけ大きくし、2本指の真ん中が動いた分だけ画像も動かす
+        zoomAt(start.s * k, start.mx, start.my, start);
+        tx += mx - start.mx;
+        ty += my - start.my;
+        clamp(base());
+        apply();
+      } else if (!b && scale > 1) {
+        const dx = a.x - start.mx;
+        const dy = a.y - start.my;
+        if (Math.hypot(dx, dy) > 6) gestured = true;
+        const bb = base();
+        tx = start.tx + dx;
+        ty = start.ty + dy;
+        clamp(bb);
+        apply();
+      }
+    });
+    const lift = (ev: PointerEvent) => {
+      pts.delete(ev.pointerId);
+      if (pts.size) begin();
+      else start = null;
+    };
+    big.addEventListener('pointerup', lift);
+    big.addEventListener('pointercancel', lift);
+    big.addEventListener(
+      'wheel',
+      (ev) => {
+        if (!ev.ctrlKey) return;
+        ev.preventDefault();
+        zoomAt(scale * Math.exp(-ev.deltaY / 100), ev.clientX, ev.clientY);
+      },
+      { passive: false },
+    );
+
     const open = () => {
+      reset();
       big.hidden = !!from;
       film.hidden = toggle.hidden = !from;
       box.showModal();
@@ -198,8 +303,16 @@ import ClipToggle from './ClipToggle.astro';
       big.src = link.href;
       open();
     });
+    // 押すと閉じる。大きくしているときは、閉じずに画面に収まる大きさへ戻す
     box.addEventListener('click', (ev) => {
-      if (!(ev.target as Element).closest('button')) box.close();
+      if ((ev.target as Element).closest('button')) return;
+      if (gestured) {
+        gestured = false;
+        return;
+      }
+      if (scale > 1) reset();
+      else box.close();
     });
+    box.addEventListener('close', reset);
   }
 </script>
