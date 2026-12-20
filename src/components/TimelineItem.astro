@@ -366,6 +366,13 @@ const pair = (item: string) => {
     max-width: 34em;
   }
 
+  /* スマホでは全文の字を一回り小さくし、1行に入る字を増やす */
+  @media (max-width: 599px) {
+    .item__text {
+      font-size: 14px;
+    }
+  }
+
   .item__dl,
   .item__ul {
     display: grid;
