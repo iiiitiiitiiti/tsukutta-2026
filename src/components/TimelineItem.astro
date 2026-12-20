@@ -467,8 +467,9 @@ const pair = (item: string) => {
 
     /* 全文の面を、中央の線をまたいで反対側の端まで広げる。札の幅は「半分 − 56px」なので、2倍して左右の 56px を足すと全幅になる。
        見出しが左右どちらでも、文章と見本は左・画像と動画は右に置く */
+    /* 画像の列は半分の8割にし、余った幅を文章の列へ回す（3:2） */
     .item[data-cross] .item__body {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
       gap: 40px;
       width: calc(200% + 112px);
     }
