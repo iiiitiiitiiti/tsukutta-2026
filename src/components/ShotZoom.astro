@@ -34,6 +34,11 @@ import ClipToggle from './ClipToggle.astro';
     background: none;
   }
 
+  /* 開いている間は後ろのページも動かさない */
+  :global(html:has(.zoom[open])) {
+    overflow: hidden;
+  }
+
   /* 画像が画面より大きいときは、この中を縦横に動かして見る。動かしても後ろのページは動かさない */
   .zoom__pan {
     position: absolute;
@@ -44,11 +49,13 @@ import ClipToggle from './ClipToggle.astro';
     overscroll-behavior: contain;
   }
 
-  /* 狭い画面では、画面の幅に合わせると小さいままなので、横にはみ出す大きさで出して横に動かして見る */
+  /* 画像も動画も画面の中に全体を収める。スマホでも縦横に動かさずに見られるようにする */
   .zoom__img {
     flex: none;
-    width: max(100%, 720px);
-    max-width: none;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 88px);
     margin: auto;
     border-radius: 8px;
     cursor: zoom-out;
