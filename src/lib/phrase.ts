@@ -10,7 +10,8 @@ const KEEP = ['分からなくなって', '出題済み'];
 const MID = /^[っゃゅょーてでにをがはのともへやたれら]/;
 // 漢字1字（「見／られる」）や数（「898／種」）のすぐ後ろでも切らない
 const JOIN = /^(\p{Script=Han}|[\d,]+)$/u;
-const MAX = 10;
+// 均等割付けでは、一続きを次の行へ送った分だけ前の行の字の間が広がる。目立たないよう、言葉の途中でつなげるのは4字までにする
+const MAX = 4;
 
 export function phrase(text: string): { text: string; keep: boolean }[] {
   const seg = [...words.segment(text)].map((s) => s.segment);

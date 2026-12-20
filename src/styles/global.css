@@ -94,6 +94,17 @@ p + p {
   margin-top: 0.9em;
 }
 
+/* 地の文（序文・自己紹介・おわりに・年表の全文）は両端をそろえる（均等割付け）。
+   言葉の切れ目でしか折り返さないと行の右端がでこぼこになるので、字の途中でも折り返す。
+   最後の行に1〜2字だけが残るのは src/lib/phrase.ts の .keep で防ぐ */
+.hero__body p,
+.note__body p,
+.item__text p,
+.item__dl dd {
+  text-align: justify;
+  text-justify: inter-character;
+}
+
 /* 途中で折り返さない所（src/lib/phrase.ts が分ける） */
 .keep {
   white-space: nowrap;
@@ -214,16 +225,13 @@ p + p {
   }
 }
 
-/* 序文は何行も続くので左にそろえる。中央にそろえると、段落の最後の行だけが真ん中に浮く */
+/* 序文は何行も続くので中央にそろえない。中央にそろえると、段落の最後の行だけが真ん中に浮く（段落は下の均等割付け） */
 .hero__body {
   grid-area: body;
   max-width: 40em;
   margin-inline: auto;
   color: var(--ink-body);
   text-align: left;
-  /* 短い文が続く段落で、最後の行に「から。」だけが残らないよう言葉の切れ目で折り返す */
-  word-break: auto-phrase;
-  text-wrap: pretty;
 }
 
 /* 地の文の節（自己紹介・おわりに）。長い文を読む所なので、表紙や年表より狭くする */
