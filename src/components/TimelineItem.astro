@@ -6,7 +6,6 @@ import Shot from './Shot.astro';
 import Counter from './Counter.astro';
 import Demo from './Demo.astro';
 import Clip from './Clip.astro';
-import Phrase from './Phrase.astro';
 
 type Extra = { id: string; match: string; icon?: string; lead?: string; counter?: { value: string; unit: string }; demo?: string; clip?: { src: string; alt: string; caption: string }; noShot?: boolean; shots?: { file: string; caption: string }[] };
 interface Props {
@@ -86,13 +85,13 @@ const pair = (item: string) => {
           <div class="item__text">
             {blocks.map((b) =>
               'p' in b ? (
-                <p><Phrase text={b.p} /></p>
+                <p>{b.p}</p>
               ) : b.list.every((x) => pair(x)) ? (
                 <dl class="item__dl">
                   {b.list.map((x) => (
                     <div>
                       <dt>{pair(x)![0]}</dt>
-                      <dd><Phrase text={pair(x)![1]} /></dd>
+                      <dd>{pair(x)![1]}</dd>
                     </div>
                   ))}
                 </dl>

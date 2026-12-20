@@ -10,7 +10,6 @@ import extrasList from '../data/extras.json';
 import MonthBar from '../components/MonthBar.astro';
 import TimelineItem from '../components/TimelineItem.astro';
 import Shot from '../components/Shot.astro';
-import Phrase from '../components/Phrase.astro';
 import HeroShelf from '../components/HeroShelf.astro';
 import Finale from '../components/Finale.astro';
 import AdventNav from '../components/AdventNav.astro';
@@ -110,7 +109,7 @@ const description = `Webデザイナーが今年AIに頼んで作ったアプリ
           <p class="hero__advent">この記事は<a href={mine.url}>{mine.name}</a>の{Number(advent.day.split('-')[2])}日目です。</p>
         </div>
         <div class="hero__chart"><HeroShelf tools={shelf} /></div>
-        <div class="hero__body">{intro.paragraphs.map((p) => <p><Phrase text={p} /></p>)}</div>
+        <div class="hero__body">{intro.paragraphs.map((p) => <p>{p}</p>)}</div>
       </div>
       {intro.hasImage && <div class="cover-shot"><Shot id="tana-overview" alt="つくったもの棚の画面" variant="full" /></div>}
     </header>
@@ -119,7 +118,7 @@ const description = `Webデザイナーが今年AIに頼んで作ったアプリ
     {(before as TextSection[]).map((s) => (
       <section class="note">
         <h2 class="note__head">{s.heading}</h2>
-        <div class="note__body">{s.paragraphs.map((p) => <p><Phrase text={p} /></p>)}</div>
+        <div class="note__body">{s.paragraphs.map((p) => <p>{p}</p>)}</div>
       </section>
     ))}
 
@@ -152,7 +151,7 @@ const description = `Webデザイナーが今年AIに頼んで作ったアプリ
     {(after as TextSection[]).map((s) => (
       <section class="note">
         <h2 class="note__head">{s.heading}</h2>
-        <div class="note__body">{s.paragraphs.map((p) => <p><Phrase text={p} /></p>)}</div>
+        <div class="note__body">{s.paragraphs.map((p) => <p>{p}</p>)}</div>
       </section>
     ))}
     </main>

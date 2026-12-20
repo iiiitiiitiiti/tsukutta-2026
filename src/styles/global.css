@@ -94,15 +94,13 @@ p + p {
   margin-top: 0.9em;
 }
 
-/* 地の文（序文・自己紹介・おわりに・年表の全文）は両端をそろえる（均等割付け）。
-   言葉の切れ目でしか折り返さないと行の右端がでこぼこになるので、字の途中でも折り返す。
-   最後の行に1〜2字だけが残るのは src/lib/phrase.ts の .keep で防ぐ */
+/* 地の文（序文・自己紹介・おわりに・年表の全文）は、ふつうの均等割付けにする。
+   字の途中でも折り返し、行の右端をそろえる。英数字の字の間までは広げない */
 .hero__body p,
 .note__body p,
 .item__text p,
 .item__dl dd {
   text-align: justify;
-  text-justify: inter-character;
 }
 
 /* 途中で折り返さない所（src/lib/phrase.ts が分ける） */
