@@ -251,6 +251,11 @@ p + p {
   color: var(--ink-body);
 }
 
+/* 原稿で空行を挟まずに続けた行は、段落の中の改行として見せる */
+.note__body p {
+  white-space: pre-line;
+}
+
 .cover-shot {
   max-width: 640px;
   margin: 48px auto 0;

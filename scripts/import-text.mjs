@@ -19,10 +19,12 @@ let section = { type: 'text', heading: '', paragraphs: [], hasImage: false };
 let entry = null;
 sections.push(section);
 
+// 空行を挟まずに続く行は同じ段落の中の改行として扱う（本人の文面の改行をそのまま見せる）
+let joinNext = false;
 for (const [i, raw] of lines.entries()) {
   const line = raw.trim();
   const at = `${i + 1}行目`;
-  if (!line) continue;
+  if (!line) { joinNext = false; continue; }
 
   if (line.startsWith('# ')) {
     title = line.slice(2).trim();
@@ -69,9 +71,12 @@ for (const [i, raw] of lines.entries()) {
   }
   if (line.startsWith('【画像】')) {
     target.hasImage = true;
+    joinNext = false;
     continue;
   }
-  target.paragraphs.push(line);
+  if (joinNext && target.paragraphs.length) target.paragraphs[target.paragraphs.length - 1] += `\n${line}`;
+  else target.paragraphs.push(line);
+  joinNext = true;
 }
 
 const entries = sections.filter((s) => s.type === 'month').flatMap((s) => s.entries);
