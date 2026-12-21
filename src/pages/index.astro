@@ -116,7 +116,7 @@ const description = `Webデザイナーが今年AIに頼んで作ったアプリ
 
     <main>
     {(before as TextSection[]).map((s) => (
-      <section class="note">
+      <section class="note note--wide">
         <h2 class="note__head">{s.heading}</h2>
         <div class="note__body">{s.paragraphs.map((p) => <p>{p}</p>)}</div>
       </section>

@@ -239,6 +239,11 @@ p + p {
   padding: 56px 0;
 }
 
+/* 自己紹介は表紙のすぐ下に続くので、表紙と同じ幅にして左右の端をそろえる */
+.note--wide {
+  width: min(100% - 40px, 1200px);
+}
+
 .note__head {
   margin: 0 0 20px;
   text-align: center;
