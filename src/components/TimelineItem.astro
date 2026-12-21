@@ -104,7 +104,14 @@ const pair = (item: string) => {
         </div>
         {cross && (
           <div class="item__col">
-            {shots.flatMap((t) => t.shots ?? [{ file: t.id, caption: `${t.match}の画面` }]).map((s) => <Shot id={s.file} alt={s.caption} variant="full" />)}
+            {(() => {
+              const list = shots.flatMap((t) => t.shots ?? [{ file: t.id, caption: `${t.match}の画面` }]);
+              return list.length > 1 ? (
+                <div class="item__shots">{list.map((s) => <Shot id={s.file} alt={s.caption} variant="full" />)}</div>
+              ) : (
+                list.map((s) => <Shot id={s.file} alt={s.caption} variant="full" />)
+              );
+            })()}
             {clips.map((t) => <Clip {...t.clip!} />)}
           </div>
         )}
@@ -365,6 +372,11 @@ const pair = (item: string) => {
     max-width: 34em;
   }
 
+  .item__shots {
+    display: grid;
+    gap: 24px;
+  }
+
   /* スマホでは全文の字を一回り小さくし、1行に入る字を増やす */
   @media (max-width: 599px) {
     .item__text {
@@ -482,6 +494,22 @@ const pair = (item: string) => {
       margin-left: calc(-100% - 112px);
     }
 
+    /* 画像が2枚以上ある項目（disney-archive）は、広い画面では横に並べる。幅を列で割り、高さは比から決める */
+    .item__shots {
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .item__shots :global(.full--tall .full__zoom) {
+      width: auto;
+    }
+
+    .item__shots :global(.full--tall img) {
+      width: 100%;
+      height: auto;
+      max-height: none;
+    }
+
     .item[data-cross] .item__text {
       max-width: none;
       margin-left: 0;
@@ -584,24 +612,13 @@ const pair = (item: string) => {
     };
     const shut = () => ({ height: '0px', paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', opacity: '0', clipPath: half() });
 
-    // 「すべて開く」（OpenAll.astro）から来たときは、動きを付けずにすぐ切り替える
-    more.addEventListener('more:set', (ev) => {
-      const open = (ev as CustomEvent<boolean>).detail;
-      run?.cancel();
-      done();
-      more.classList.remove('is-closing', 'is-entering');
-      more.classList.toggle('is-open', open);
-      more.open = open;
-    });
-
-    summary.addEventListener('click', (ev) => {
-      ev.preventDefault();
+    // 開け閉めの動き。押されたとき（summary）と「すべて開く」（OpenAll.astro）の両方から呼ぶ
+    const animateTo = (open: boolean) => {
       const from = run ? snap() : null;
       run?.cancel();
       done();
       body.style.overflow = 'clip';
-      const closing = more.open && !more.classList.contains('is-closing');
-      if (closing) {
+      if (!open) {
         flip(false);
         more.classList.add('is-closing');
         run = body.animate([from ?? snap(), shut()], { duration: 360, easing: EASE });
@@ -620,6 +637,29 @@ const pair = (item: string) => {
       more.classList.remove('is-entering');
       run = body.animate([from ?? { ...shut(), opacity: '1' }, to], { duration: 520, easing: EASE });
       run.onfinish = done;
+    };
+    const isOpen = () => more.open && !more.classList.contains('is-closing');
+
+    // 「すべて開く」から来たとき。画面に見えている項目だけ動かし、画面の外の項目はすぐ切り替える。
+    // 画面の外まで一斉に伸び縮みさせると、上にある項目の高さの変化で読んでいる位置がずれるため
+    more.addEventListener('more:set', (ev) => {
+      const open = (ev as CustomEvent<boolean>).detail;
+      if (open === isOpen()) return;
+      const r = more.closest('.item')!.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) {
+        animateTo(open);
+        return;
+      }
+      run?.cancel();
+      done();
+      more.classList.remove('is-closing', 'is-entering');
+      more.classList.toggle('is-open', open);
+      more.open = open;
+    });
+
+    summary.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      animateTo(!isOpen());
     });
   }
 </script>

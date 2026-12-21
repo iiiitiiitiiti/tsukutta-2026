@@ -92,9 +92,14 @@ const src = `${base}/shots/${id}`;
     margin-inline: auto;
   }
 
+  /* 高さを先に決めておく。幅も高さも auto だと、読み込みが済むまで高さが0になり、
+     「くわしく読む」を開いたときに文章の高さで一度止まってから画像の分だけ伸びる。
+     幅は縦横の比（img の width・height）から決まる。列が狭いときは比を保ったまま縮める */
   .full--tall img {
     width: auto;
-    max-height: min(512px, 64vh);
+    height: min(512px, 64vh);
+    max-width: 100%;
+    object-fit: contain;
   }
 
   .full--tall .full__caption {

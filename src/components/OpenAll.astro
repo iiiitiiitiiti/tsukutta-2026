@@ -74,7 +74,7 @@
     };
     btn.addEventListener('click', () => {
       const open = btn.getAttribute('aria-pressed') !== 'true';
-      // 開け閉めは TimelineItem.astro の各項目が受け持つ。まとめて動かすときは動きを付けずに切り替える
+      // 開け閉めは TimelineItem.astro の各項目が受け持つ。画面に見えている項目は動きを付け、外の項目はすぐ切り替える
       for (const d of all) d.dispatchEvent(new CustomEvent('more:set', { detail: open }));
       sync();
     });
