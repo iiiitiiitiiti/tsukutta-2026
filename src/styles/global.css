@@ -188,7 +188,8 @@ p + p {
   grid-area: chart;
 }
 
-/* PC では左に年・題・序文、右に積み上がるグラフを置く。グラフの足もとと序文の終わりをそろえる */
+/* PC では左に年・題・序文、右に積み上がるグラフを置く。
+   グラフは年の数字と上をそろえる。序文の終わりにそろえると、序文が長いぶん最初の画面から下へはみ出す */
 @media (min-width: 900px) {
   .hero {
     padding-top: 88px;
@@ -215,7 +216,7 @@ p + p {
   }
 
   .hero__chart {
-    align-self: end;
+    align-self: start;
   }
 
   .hero__body {
