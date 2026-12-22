@@ -346,36 +346,50 @@ const description = `Webデザイナーが今年AIに頼んで作ったアプリ
     padding: 96px 0 160px;
   }
 
-  .tl-next__inner::before {
+  /* 点線は見出しの上と下に分け、どちらも見出しの側から点を並べる。1本で通すと点の切れ目の位置で上下の余白がずれる */
+  .tl-next__head::before,
+  .tl-next__head::after {
     content: '';
     position: absolute;
-    top: 0;
-    bottom: 0;
     left: 14px;
     width: 2px;
-    background: repeating-linear-gradient(to bottom, var(--ink) 0 6px, transparent 6px 14px);
     opacity: 0.5;
-    mask-image: linear-gradient(#000 55%, transparent);
     transform-origin: top;
-    transition: scale 1400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: scale 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  /* 月の見出しと同じ大きさ・同じ置き方。白い地で線の上をふさぐ */
+  .tl-next__head::before {
+    bottom: 100%;
+    height: 96px;
+    background: repeating-linear-gradient(to top, var(--ink) 0 6px, transparent 6px 14px);
+  }
+
+  .tl-next__head::after {
+    top: 100%;
+    height: 160px;
+    background: repeating-linear-gradient(to bottom, var(--ink) 0 6px, transparent 6px 14px);
+    mask-image: linear-gradient(#000, transparent);
+    transition-delay: 700ms;
+  }
+
+  /* 月の見出しと同じ大きさ・同じ置き方。
+     数字は行の箱の上端から字まで 0.044em 空くので、その分を上の余白から引いて下とそろえる */
   .tl-next__head {
+    --num-size: clamp(96px, 26vw, 200px);
+    --space: 24px;
     position: relative;
     display: flex;
     flex-direction: column;
     gap: 28px;
     width: fit-content;
     margin: 0;
-    padding: 16px 0;
-    background: var(--bg);
+    padding: calc(var(--space) - 0.044 * var(--num-size)) 0 var(--space);
     line-height: 0.85;
   }
 
   .tl-next__num {
     font-family: var(--num);
-    font-size: clamp(96px, 26vw, 200px);
+    font-size: var(--num-size);
     font-weight: 600;
     letter-spacing: -0.02em;
     color: transparent;
@@ -398,7 +412,8 @@ const description = `Webデザイナーが今年AIに頼んで作ったアプリ
     transition-delay: 800ms;
   }
 
-  :global(.js) .tl-next:not(.is-in) .tl-next__inner::before {
+  :global(.js) .tl-next:not(.is-in) .tl-next__head::before,
+  :global(.js) .tl-next:not(.is-in) .tl-next__head::after {
     scale: 1 0;
   }
 
@@ -417,14 +432,15 @@ const description = `Webデザイナーが今年AIに頼んで作ったアプリ
       width: min(100% - 40px, 1200px);
     }
 
-    .tl-next__inner::before {
+    .tl-next__head::before,
+    .tl-next__head::after {
       left: calc(50% - 1px);
     }
 
     .tl-next__head {
+      --space: 32px;
       align-items: center;
-      margin: 0 auto;
-      padding: 24px;
+      width: 100%;
       text-align: center;
     }
   }
