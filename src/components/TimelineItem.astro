@@ -372,9 +372,21 @@ const pair = (item: string) => {
     max-width: 34em;
   }
 
+  /* 画像が2枚以上ある項目（disney-archive・がまんログ）は、スマホでも横に並べる。幅を列で割り、高さは比から決める */
   .item__shots {
     display: grid;
-    gap: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .item__shots :global(.full--tall .full__zoom) {
+    width: auto;
+  }
+
+  .item__shots :global(.full--tall img) {
+    width: 100%;
+    height: auto;
+    max-height: none;
   }
 
   /* スマホでは全文の字を一回り小さくし、1行に入る字を増やす */
@@ -492,22 +504,6 @@ const pair = (item: string) => {
 
     .item[data-cross][data-side='right'] .item__body {
       margin-left: calc(-100% - 112px);
-    }
-
-    /* 画像が2枚以上ある項目（disney-archive）は、広い画面では横に並べる。幅を列で割り、高さは比から決める */
-    .item__shots {
-      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .item__shots :global(.full--tall .full__zoom) {
-      width: auto;
-    }
-
-    .item__shots :global(.full--tall img) {
-      width: 100%;
-      height: auto;
-      max-height: none;
     }
 
     .item[data-cross] .item__text {
