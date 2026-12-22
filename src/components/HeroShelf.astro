@@ -258,9 +258,9 @@ const max = Math.max(...months.map((m) => tools.filter((t) => t.month === m).len
   }
 
   @media (min-width: 900px) {
-    /* PC も最初の画面に月の数字と数まで収める。273px はグラフより上（137px）・月の数字と数・線・下の余白を足した高さ */
+    /* PC も最初の画面に月の数字と数まで収める。313px はグラフより上（177px）・月の数字と数・線・下の余白を足した高さ */
     .chart {
-      --size: max(24px, min(60px, (100cqi - (var(--cols) - 1) * 12px) / var(--cols), (100svh - 273px - (var(--max) - 1) * 6px) / var(--max)));
+      --size: max(24px, min(60px, (100cqi - (var(--cols) - 1) * 12px) / var(--cols), (100svh - 313px - (var(--max) - 1) * 6px) / var(--max)));
       --gap: 6px;
       --lift: 14px;
     }
