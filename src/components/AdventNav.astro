@@ -1,7 +1,7 @@
 ---
 // アドベントカレンダーの前後の記事。同時に開いている3つの企画を並べる。
 // この記事の企画（mine）は前の日と次の日、ほかの2つは前の日・同じ日・次の日。中身は src/data/advent.json に書く。
-// 担当者・題・リンクがそろうと押せる札になる。担当者だけなら「準備中」、担当者もいなければ「まだ空いている日」と出す
+// 担当者・題・リンクがそろうと押せる札になる。リンクだけ無ければ題を出して押せない札にする（記事が開けなくなったとき）。担当者だけなら「準備中」、担当者もいなければ「まだ空いている日」と出す
 import advent from '../data/advent.json';
 
 interface Entry {
@@ -42,7 +42,7 @@ const dayOf = (iso: string) => {
             <>
               <span class="advent__side">{sideOf(entry.date)}</span>
               <span class="advent__date"><span aria-hidden="true">{day.short}</span><span class="sr-only">{day.long}</span></span>
-              {ready ? (
+              {entry.title ? (
                 <span class="advent__title">{entry.title}</span>
               ) : (
                 <span class="advent__title advent__title--wait">{entry.author ? '準備中' : 'まだ空いている日'}</span>
